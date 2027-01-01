@@ -13,7 +13,7 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Use this commit as the tap
         run: |
           git checkout -B main
@@ -35,7 +35,7 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Use this commit as the tap
         run: |
           git checkout -B main
@@ -46,3 +46,5 @@ jobs:
         run: brew style nubosoftware/tap
       - name: Audit
         run: brew audit --cask --strict --online nubosoftware/tap/nubo-dock
+        env:
+          HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}

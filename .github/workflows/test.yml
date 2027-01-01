@@ -1,0 +1,48 @@
+name: Test
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  HOMEBREW_NO_ANALYTICS: 1
+jobs:
+  install:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use this commit as the tap
+        run: |
+          git checkout -B main
+          brew update --quiet
+          brew tap nubosoftware/tap "$GITHUB_WORKSPACE"
+      - name: Install
+        run: brew install --cask nubosoftware/tap/nubo-dock
+      - name: Check the app
+        run: |
+          app="/Applications/Nubo Dock.app"
+          spctl -a -vv "$app"
+          test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = \
+            "$(brew info --cask --json=v2 nubosoftware/tap/nubo-dock | jq -r '.casks[0].version')"
+      - name: Remove
+        run: |
+          brew uninstall --cask --zap nubosoftware/tap/nubo-dock
+          test ! -e "/Applications/Nubo Dock.app"
+  audit:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use this commit as the tap
+        run: |
+          git checkout -B main
+          brew update --quiet
+          brew tap nubosoftware/tap "$GITHUB_WORKSPACE"
+          brew trust nubosoftware/tap
+      - name: Style
+        run: brew style nubosoftware/tap
+      - name: Audit
+        run: brew audit --cask --strict --online nubosoftware/tap/nubo-dock
